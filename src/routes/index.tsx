@@ -1,24 +1,65 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { ErrorBoundary } from "@/components/site/ErrorBoundary";
+import { LoadingScreen } from "@/components/site/LoadingScreen";
+import { Navbar } from "@/components/site/Navbar";
+import { Hero } from "@/components/site/Hero";
+import { BrandsMarquee } from "@/components/site/BrandsMarquee";
+import { Inventory } from "@/components/site/Inventory";
+import { Featured } from "@/components/site/Featured";
+import { Stats } from "@/components/site/Stats";
+import { WhyChooseUs } from "@/components/site/WhyChooseUs";
+import { Services } from "@/components/site/Services";
+import { Gallery } from "@/components/site/Gallery";
+import { Testimonials } from "@/components/site/Testimonials";
+import { ContactSection } from "@/components/site/ContactSection";
+import { Footer } from "@/components/site/Footer";
+import { FloatingContact } from "@/components/site/FloatingContact";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Car Home — Pakistan's Premium Automotive Marketplace" },
+      {
+        name: "description",
+        content:
+          "Discover, inspect and buy the world's finest luxury automobiles at Car Home — Pakistan's most premium car marketplace. Certified vehicles, flexible financing, nationwide delivery.",
+      },
+      { property: "og:title", content: "Car Home — Premium Automotive Marketplace" },
+      {
+        property: "og:description",
+        content:
+          "The finest luxury cars in Pakistan — inspected, verified, and delivered with white-glove care.",
+      },
+      { property: "og:type", content: "website" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [loading, setLoading] = useState(true);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <ErrorBoundary>
+      {loading && <LoadingScreen onDone={() => setLoading(false)} />}
+      <div className="relative">
+        <Navbar />
+        <main>
+          <Hero />
+          <BrandsMarquee />
+          <Inventory />
+          <Featured />
+          <Stats />
+          <WhyChooseUs />
+          <Services />
+          <Gallery />
+          <Testimonials />
+          <ContactSection />
+        </main>
+        <Footer />
+        <FloatingContact />
+      </div>
+    </ErrorBoundary>
   );
 }
