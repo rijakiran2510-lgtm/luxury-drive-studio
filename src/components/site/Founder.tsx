@@ -11,11 +11,12 @@ const INDUSTRIES = [
 ];
 
 const TRUST = [
-  { end: 1990, label: "Serving Since", prefix: "" },
+  { value: "1990", label: "Serving Since" },
   { end: 35, label: "Years of Experience", suffix: "+" },
   { end: 100, label: "Transparency Commitment", suffix: "%" },
   { end: 24, label: "Dedicated Support", suffix: "/7" },
-];
+] as { value?: string; end?: number; suffix?: string; label: string }[];
+
 
 export function Founder() {
   return (
