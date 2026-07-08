@@ -8,14 +8,16 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
   const [progress, setProgress] = useState(0);
   const [wordIndex, setWordIndex] = useState(0);
   const [hidden, setHidden] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const doneCalled = useRef(false);
 
   const finish = () => {
     if (doneCalled.current) return;
     doneCalled.current = true;
+    setProgress(100);
     setHidden(true);
-    // allow exit animation to play
-    setTimeout(onDone, 800);
+    // allow the cinematic exit animation to play
+    setTimeout(onDone, 900);
   };
 
   useEffect(() => {
@@ -25,44 +27,41 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
       900,
     );
 
-    // Smooth progress that eases toward 100 and completes on window load
-    let raf = 0;
-    let current = 0;
-    let loaded = false;
+    const video = videoRef.current;
 
-    const onLoad = () => {
-      loaded = true;
+    // Drive progress from the loader video's own timeline so the reveal
+    // lands exactly on the ending frame of the animation.
+    const onTime = () => {
+      if (!video || !video.duration) return;
+      const pct = Math.min(
+        100,
+        Math.round((video.currentTime / video.duration) * 100),
+      );
+      setProgress(pct);
     };
-    if (document.readyState === "complete") loaded = true;
-    else window.addEventListener("load", onLoad);
+    // When the animation reaches its end, hand off to the home page.
+    const onEnded = () => finish();
 
-    const start = performance.now();
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      // Target grows to ~92% over time, jumps to 100 once assets are loaded.
-      const target = loaded ? 100 : Math.min(92, (elapsed / 2600) * 100);
-      current += (target - current) * 0.08;
-      const shown = Math.min(100, Math.round(current));
-      setProgress(shown);
-      if (shown >= 100) {
-        finish();
-        return;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
+    if (video) {
+      video.addEventListener("timeupdate", onTime);
+      video.addEventListener("ended", onEnded);
+      video.play().catch(() => {});
+    }
 
-    // Hard safety timeout — never hang.
-    const safety = setTimeout(finish, 6000);
+    // Hard safety timeout — never hang if the video can't play.
+    const safety = setTimeout(finish, 11000);
 
     return () => {
       clearInterval(wordTimer);
-      cancelAnimationFrame(raf);
       clearTimeout(safety);
-      window.removeEventListener("load", onLoad);
+      if (video) {
+        video.removeEventListener("timeupdate", onTime);
+        video.removeEventListener("ended", onEnded);
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
 
   return (
     <AnimatePresence>
@@ -72,16 +71,18 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
           exit={{ opacity: 0, filter: "blur(8px)" }}
           transition={{ duration: 0.7, ease: "easeInOut" }}
         >
-          {/* Video backdrop */}
+          {/* Video backdrop — plays once and reveals the site on its ending */}
           <video
-            className="absolute inset-0 h-full w-full object-cover opacity-40"
+            ref={videoRef}
+            className="absolute inset-0 h-full w-full object-cover opacity-60"
             src={jeepVideo.url}
             autoPlay
             muted
-            loop
             playsInline
+            preload="auto"
             aria-hidden
           />
+
           <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/40 to-background" />
 
           <div className="relative z-10 flex flex-col items-center gap-8 px-6 text-center">
