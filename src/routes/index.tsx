@@ -12,6 +12,7 @@ import { WhyChooseUs } from "@/components/site/WhyChooseUs";
 import { Services } from "@/components/site/Services";
 import { Gallery } from "@/components/site/Gallery";
 import { Testimonials } from "@/components/site/Testimonials";
+import { Founder } from "@/components/site/Founder";
 import { ContactSection } from "@/components/site/ContactSection";
 import { Footer } from "@/components/site/Footer";
 import { FloatingContact } from "@/components/site/FloatingContact";
