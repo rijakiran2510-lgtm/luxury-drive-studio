@@ -71,16 +71,18 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
           exit={{ opacity: 0, filter: "blur(8px)" }}
           transition={{ duration: 0.7, ease: "easeInOut" }}
         >
-          {/* Video backdrop */}
+          {/* Video backdrop — plays once and reveals the site on its ending */}
           <video
-            className="absolute inset-0 h-full w-full object-cover opacity-40"
+            ref={videoRef}
+            className="absolute inset-0 h-full w-full object-cover opacity-60"
             src={jeepVideo.url}
             autoPlay
             muted
-            loop
             playsInline
+            preload="auto"
             aria-hidden
           />
+
           <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/40 to-background" />
 
           <div className="relative z-10 flex flex-col items-center gap-8 px-6 text-center">
