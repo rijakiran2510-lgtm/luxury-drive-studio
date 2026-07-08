@@ -56,6 +56,7 @@ function Index() {
           <Services />
           <Gallery />
           <Testimonials />
+          <Founder />
           <ContactSection />
         </main>
         <Footer />
