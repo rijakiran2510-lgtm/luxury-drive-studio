@@ -109,12 +109,18 @@ export function Founder() {
                 key={t.label}
                 className="rounded-2xl border border-border bg-surface/50 p-4 text-center"
               >
-                <CountUp
-                  end={t.end}
-                  prefix={t.prefix ?? ""}
-                  suffix={t.suffix ?? ""}
-                  className="text-2xl font-semibold text-gradient sm:text-3xl"
-                />
+                {t.value !== undefined ? (
+                  <span className="text-2xl font-semibold text-gradient sm:text-3xl">
+                    {t.value}
+                  </span>
+                ) : (
+                  <CountUp
+                    end={t.end ?? 0}
+                    suffix={t.suffix ?? ""}
+                    className="text-2xl font-semibold text-gradient sm:text-3xl"
+                  />
+                )}
+
                 <p className="mt-1 text-[11px] uppercase tracking-widest text-muted-foreground">
                   {t.label}
                 </p>
