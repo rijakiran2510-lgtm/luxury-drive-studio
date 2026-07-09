@@ -154,7 +154,35 @@ export function Navbar() {
                 </motion.a>
               ))}
             </nav>
-            <div className="px-6 pb-10">
+            <div className="space-y-3 px-6 pb-10">
+              {isAuthenticated ? (
+                <>
+                  <Link
+                    to="/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-center gap-2 rounded-full border border-border px-5 py-4 font-semibold"
+                  >
+                    <LayoutDashboard className="h-4 w-4" /> Dashboard
+                  </Link>
+                  <button
+                    onClick={() => {
+                      setOpen(false);
+                      signOut();
+                    }}
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-border px-5 py-4 font-semibold text-muted-foreground"
+                  >
+                    <LogOut className="h-4 w-4" /> Sign out
+                  </button>
+                </>
+              ) : (
+                <Link
+                  to="/auth"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-center gap-2 rounded-full border border-border px-5 py-4 font-semibold"
+                >
+                  <User className="h-4 w-4" /> Sign In
+                </Link>
+              )}
               <a
                 href="#contact"
                 onClick={() => setOpen(false)}
