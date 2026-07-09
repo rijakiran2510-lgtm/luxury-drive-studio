@@ -131,7 +131,17 @@ function Dashboard() {
           ))}
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          {/* Listings manager */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="order-first rounded-3xl border border-border bg-surface/40 p-6 lg:order-last"
+          >
+            <MyListings />
+          </motion.div>
+
           {/* Profile form */}
           <motion.form
             initial={{ opacity: 0, y: 20 }}
