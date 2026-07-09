@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, Phone } from "lucide-react";
+import { Menu, X, Phone, LayoutDashboard, LogOut, User } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { useAuth } from "@/hooks/useAuth";
 
 const LINKS = [
   { label: "Home", href: "#home" },
@@ -15,6 +17,15 @@ const LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { isAuthenticated, profile, user, signOut } = useAuth();
+
+  const initials =
+    (profile?.full_name ?? user?.email ?? "?")
+      .split(" ")
+      .map((s) => s[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "?";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -64,6 +75,33 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-2">
+            {isAuthenticated ? (
+              <div className="hidden items-center gap-2 sm:flex">
+                <Link
+                  to="/dashboard"
+                  className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-primary"
+                >
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-gradient-accent text-[10px] font-bold text-primary-foreground">
+                    {initials}
+                  </span>
+                  Dashboard
+                </Link>
+                <button
+                  onClick={signOut}
+                  aria-label="Sign out"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/auth"
+                className="hidden items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-primary sm:flex"
+              >
+                <User className="h-4 w-4" /> Sign In
+              </Link>
+            )}
             <a
               href="#contact"
               className="hidden rounded-full bg-gradient-accent px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-transform hover:scale-105 sm:inline-block"
@@ -116,7 +154,35 @@ export function Navbar() {
                 </motion.a>
               ))}
             </nav>
-            <div className="px-6 pb-10">
+            <div className="space-y-3 px-6 pb-10">
+              {isAuthenticated ? (
+                <>
+                  <Link
+                    to="/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-center gap-2 rounded-full border border-border px-5 py-4 font-semibold"
+                  >
+                    <LayoutDashboard className="h-4 w-4" /> Dashboard
+                  </Link>
+                  <button
+                    onClick={() => {
+                      setOpen(false);
+                      signOut();
+                    }}
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-border px-5 py-4 font-semibold text-muted-foreground"
+                  >
+                    <LogOut className="h-4 w-4" /> Sign out
+                  </button>
+                </>
+              ) : (
+                <Link
+                  to="/auth"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-center gap-2 rounded-full border border-border px-5 py-4 font-semibold"
+                >
+                  <User className="h-4 w-4" /> Sign In
+                </Link>
+              )}
               <a
                 href="#contact"
                 onClick={() => setOpen(false)}
