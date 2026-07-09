@@ -83,16 +83,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Discover, inspect and buy the world's finest luxury automobiles at Car Home — certified vehicles, flexible financing, and nationwide delivery.",
+          "Discover, inspect and buy the world's finest luxury automobiles at Car Home — Pakistan's most premium car marketplace. Certified vehicles, flexible financing, nationwide delivery.",
       },
       { name: "theme-color", content: "#090909" },
-      { property: "og:title", content: "Car Home — Premium Automotive Marketplace" },
+      { property: "og:title", content: "Car Home — Pakistan's Premium Automotive Marketplace" },
       {
         property: "og:description",
-        content: "The finest luxury cars in Pakistan, delivered with white-glove care.",
+        content: "Discover, inspect and buy the world's finest luxury automobiles at Car Home — Pakistan's most premium car marketplace. Certified vehicles, flexible financing, nationwide delivery.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Car Home — Pakistan's Premium Automotive Marketplace" },
+      { name: "twitter:description", content: "Discover, inspect and buy the world's finest luxury automobiles at Car Home — Pakistan's most premium car marketplace. Certified vehicles, flexible financing, nationwide delivery." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/450bbf93-8a6c-4918-8dd2-644b9cc5dee0/id-preview-3f00e81d--bda23c10-bd8c-4740-9941-68a10dfa6a41.lovable.app-1783586939323.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/450bbf93-8a6c-4918-8dd2-644b9cc5dee0/id-preview-3f00e81d--bda23c10-bd8c-4740-9941-68a10dfa6a41.lovable.app-1783586939323.png" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -105,7 +109,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
   shellComponent: RootShell,

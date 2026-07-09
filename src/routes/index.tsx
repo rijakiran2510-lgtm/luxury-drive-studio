@@ -26,11 +26,11 @@ export const Route = createFileRoute("/")({
         content:
           "Discover, inspect and buy the world's finest luxury automobiles at Car Home — Pakistan's most premium car marketplace. Certified vehicles, flexible financing, nationwide delivery.",
       },
-      { property: "og:title", content: "Car Home — Premium Automotive Marketplace" },
+      { property: "og:title", content: "Car Home — Pakistan's Premium Automotive Marketplace" },
       {
         property: "og:description",
         content:
-          "The finest luxury cars in Pakistan — inspected, verified, and delivered with white-glove care.",
+          "Discover, inspect and buy the world's finest luxury automobiles at Car Home — Pakistan's most premium car marketplace. Certified vehicles, flexible financing, nationwide delivery.",
       },
       { property: "og:type", content: "website" },
     ],
