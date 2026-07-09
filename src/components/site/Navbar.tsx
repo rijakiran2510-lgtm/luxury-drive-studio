@@ -17,6 +17,15 @@ const LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { isAuthenticated, profile, user, signOut } = useAuth();
+
+  const initials =
+    (profile?.full_name ?? user?.email ?? "?")
+      .split(" ")
+      .map((s) => s[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "?";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
