@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      cars: {
+        Row: {
+          brand: string
+          category: string | null
+          city: string | null
+          color: string | null
+          contact_email: string | null
+          contact_name: string
+          contact_phone: string
+          contact_whatsapp: string | null
+          created_at: string
+          description: string | null
+          fuel_type: string | null
+          id: string
+          image_url: string | null
+          mileage: number | null
+          model: string
+          price: number
+          status: Database["public"]["Enums"]["car_status"]
+          title: string
+          transmission: string | null
+          updated_at: string
+          user_id: string
+          year: number
+        }
+        Insert: {
+          brand: string
+          category?: string | null
+          city?: string | null
+          color?: string | null
+          contact_email?: string | null
+          contact_name: string
+          contact_phone: string
+          contact_whatsapp?: string | null
+          created_at?: string
+          description?: string | null
+          fuel_type?: string | null
+          id?: string
+          image_url?: string | null
+          mileage?: number | null
+          model: string
+          price: number
+          status?: Database["public"]["Enums"]["car_status"]
+          title: string
+          transmission?: string | null
+          updated_at?: string
+          user_id: string
+          year: number
+        }
+        Update: {
+          brand?: string
+          category?: string | null
+          city?: string | null
+          color?: string | null
+          contact_email?: string | null
+          contact_name?: string
+          contact_phone?: string
+          contact_whatsapp?: string | null
+          created_at?: string
+          description?: string | null
+          fuel_type?: string | null
+          id?: string
+          image_url?: string | null
+          mileage?: number | null
+          model?: string
+          price?: number
+          status?: Database["public"]["Enums"]["car_status"]
+          title?: string
+          transmission?: string | null
+          updated_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -80,6 +155,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "seller" | "user"
+      car_status: "available" | "reserved" | "sold"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -208,6 +284,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "seller", "user"],
+      car_status: ["available", "reserved", "sold"],
     },
   },
 } as const

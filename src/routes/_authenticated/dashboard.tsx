@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Loader2, LogOut, Save, Home, ShieldCheck, Car } from "lucide-react";
+import { Loader2, LogOut, Save, Home, ShieldCheck } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { MyListings } from "@/components/site/MyListings";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -130,7 +131,17 @@ function Dashboard() {
           ))}
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          {/* Listings manager */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="order-first rounded-3xl border border-border bg-surface/40 p-6 lg:order-last"
+          >
+            <MyListings />
+          </motion.div>
+
           {/* Profile form */}
           <motion.form
             initial={{ opacity: 0, y: 20 }}
@@ -181,30 +192,6 @@ function Dashboard() {
             </button>
           </motion.form>
 
-          {/* Placeholder next steps */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="rounded-3xl border border-border bg-surface/40 p-6"
-          >
-            <h2 className="text-lg font-semibold">Your garage</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Saved vehicles and your listings will appear here.
-            </p>
-            <div className="mt-6 flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border py-12 text-center">
-              <Car className="h-8 w-8 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">
-                Nothing saved yet — explore the collection.
-              </p>
-              <Link
-                to="/"
-                className="rounded-full bg-gradient-accent px-5 py-2.5 text-sm font-semibold text-primary-foreground"
-              >
-                Browse inventory
-              </Link>
-            </div>
-          </motion.div>
         </div>
       </div>
     </main>
