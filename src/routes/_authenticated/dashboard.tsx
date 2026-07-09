@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Loader2, LogOut, Save, Home, ShieldCheck, Car } from "lucide-react";
+import { Loader2, LogOut, Save, Home, ShieldCheck } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { MyListings } from "@/components/site/MyListings";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
