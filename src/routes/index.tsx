@@ -6,11 +6,9 @@ import { Navbar } from "@/components/site/Navbar";
 import { Hero } from "@/components/site/Hero";
 import { BrandsMarquee } from "@/components/site/BrandsMarquee";
 import { Inventory } from "@/components/site/Inventory";
-import { Featured } from "@/components/site/Featured";
 import { Stats } from "@/components/site/Stats";
 import { WhyChooseUs } from "@/components/site/WhyChooseUs";
 import { Services } from "@/components/site/Services";
-import { Gallery } from "@/components/site/Gallery";
 import { Testimonials } from "@/components/site/Testimonials";
 import { Founder } from "@/components/site/Founder";
 import { ContactSection } from "@/components/site/ContactSection";
@@ -50,11 +48,9 @@ function Index() {
           <Hero />
           <BrandsMarquee />
           <Inventory />
-          <Featured />
           <Stats />
           <WhyChooseUs />
           <Services />
-          <Gallery />
           <Testimonials />
           <Founder />
           <ContactSection />
