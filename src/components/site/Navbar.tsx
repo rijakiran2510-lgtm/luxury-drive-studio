@@ -75,6 +75,33 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-2">
+            {isAuthenticated ? (
+              <div className="hidden items-center gap-2 sm:flex">
+                <Link
+                  to="/dashboard"
+                  className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-primary"
+                >
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-gradient-accent text-[10px] font-bold text-primary-foreground">
+                    {initials}
+                  </span>
+                  Dashboard
+                </Link>
+                <button
+                  onClick={signOut}
+                  aria-label="Sign out"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/auth"
+                className="hidden items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-primary sm:flex"
+              >
+                <User className="h-4 w-4" /> Sign In
+              </Link>
+            )}
             <a
               href="#contact"
               className="hidden rounded-full bg-gradient-accent px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-transform hover:scale-105 sm:inline-block"
