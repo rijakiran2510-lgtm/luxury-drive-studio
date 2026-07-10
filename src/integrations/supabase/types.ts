@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       cars: {
         Row: {
+          airbags_available: boolean | null
           brand: string
           category: string | null
           city: string | null
@@ -25,13 +26,31 @@ export type Database = {
           contact_phone: string
           contact_whatsapp: string | null
           created_at: string
+          customer_dealer_name: string | null
           description: string | null
+          engine_capacity: string | null
+          engine_no: string | null
           fuel_type: string | null
           id: string
           image_url: string | null
+          image_urls: string[]
+          inspection_date: string | null
+          location: string | null
           mileage: number | null
           model: string
+          not_inspected: boolean
           price: number
+          rating_ac_heater: number | null
+          rating_brakes: number | null
+          rating_electrical: number | null
+          rating_engine: number | null
+          rating_exterior: number | null
+          rating_interior: number | null
+          rating_overall: number | null
+          rating_suspension: number | null
+          rating_tyres: number | null
+          registered_city: string | null
+          registration_no: string | null
           status: Database["public"]["Enums"]["car_status"]
           title: string
           transmission: string | null
@@ -40,6 +59,7 @@ export type Database = {
           year: number
         }
         Insert: {
+          airbags_available?: boolean | null
           brand: string
           category?: string | null
           city?: string | null
@@ -49,13 +69,31 @@ export type Database = {
           contact_phone: string
           contact_whatsapp?: string | null
           created_at?: string
+          customer_dealer_name?: string | null
           description?: string | null
+          engine_capacity?: string | null
+          engine_no?: string | null
           fuel_type?: string | null
           id?: string
           image_url?: string | null
+          image_urls?: string[]
+          inspection_date?: string | null
+          location?: string | null
           mileage?: number | null
           model: string
+          not_inspected?: boolean
           price: number
+          rating_ac_heater?: number | null
+          rating_brakes?: number | null
+          rating_electrical?: number | null
+          rating_engine?: number | null
+          rating_exterior?: number | null
+          rating_interior?: number | null
+          rating_overall?: number | null
+          rating_suspension?: number | null
+          rating_tyres?: number | null
+          registered_city?: string | null
+          registration_no?: string | null
           status?: Database["public"]["Enums"]["car_status"]
           title: string
           transmission?: string | null
@@ -64,6 +102,7 @@ export type Database = {
           year: number
         }
         Update: {
+          airbags_available?: boolean | null
           brand?: string
           category?: string | null
           city?: string | null
@@ -73,13 +112,31 @@ export type Database = {
           contact_phone?: string
           contact_whatsapp?: string | null
           created_at?: string
+          customer_dealer_name?: string | null
           description?: string | null
+          engine_capacity?: string | null
+          engine_no?: string | null
           fuel_type?: string | null
           id?: string
           image_url?: string | null
+          image_urls?: string[]
+          inspection_date?: string | null
+          location?: string | null
           mileage?: number | null
           model?: string
+          not_inspected?: boolean
           price?: number
+          rating_ac_heater?: number | null
+          rating_brakes?: number | null
+          rating_electrical?: number | null
+          rating_engine?: number | null
+          rating_exterior?: number | null
+          rating_interior?: number | null
+          rating_overall?: number | null
+          rating_suspension?: number | null
+          rating_tyres?: number | null
+          registered_city?: string | null
+          registration_no?: string | null
           status?: Database["public"]["Enums"]["car_status"]
           title?: string
           transmission?: string | null
@@ -116,6 +173,39 @@ export type Database = {
           id?: string
           phone?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          author_name: string
+          comment: string | null
+          created_at: string
+          id: string
+          image_url: string | null
+          rating: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          author_name: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          rating: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          author_name?: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          rating?: number
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
