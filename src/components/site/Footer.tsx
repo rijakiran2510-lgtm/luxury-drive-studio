@@ -54,7 +54,7 @@ export function Footer() {
         <div>
           <h4 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Contact</h4>
           <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
-            <li>Main Boulevard, Gulberg, Lahore</li>
+            <li>Main Peshawar Road, Rawalpindi</li>
             <li>+92 300 1234567</li>
             <li>sales@carhome.pk</li>
             <li>Mon – Sat · 10AM – 9PM</li>
