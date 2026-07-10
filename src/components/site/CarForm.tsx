@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Loader2, Upload, ImageOff } from "lucide-react";
+import { X, Loader2, Upload, Trash2 } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import {
@@ -8,9 +8,11 @@ import {
   FUEL_TYPES,
   TRANSMISSIONS,
   STATUS_LABELS,
+  CONDITION_FIELDS,
+  MIN_IMAGES,
   createCar,
   updateCar,
-  uploadCarImage,
+  uploadCarImages,
   type Car,
   type CarInput,
   type CarStatus,
@@ -41,6 +43,13 @@ const schema = z.object({
   color: z.string().trim().max(40).optional().or(z.literal("")),
   city: z.string().trim().max(60).optional().or(z.literal("")),
   description: z.string().trim().max(2000).optional().or(z.literal("")),
+  customer_dealer_name: z.string().trim().min(2, "Customer/Dealer name is required").max(100),
+  engine_capacity: z.string().trim().max(40).optional().or(z.literal("")),
+  engine_no: z.string().trim().max(60).optional().or(z.literal("")),
+  registration_no: z.string().trim().max(60).optional().or(z.literal("")),
+  location: z.string().trim().max(120).optional().or(z.literal("")),
+  registered_city: z.string().trim().max(60).optional().or(z.literal("")),
+  inspection_date: z.string().max(20).optional().or(z.literal("")),
   contact_name: z.string().trim().min(2, "Contact name is required").max(100),
   contact_phone: z.string().trim().min(6, "Contact phone is required").max(20),
   contact_whatsapp: z.string().trim().max(20).optional().or(z.literal("")),
@@ -61,6 +70,13 @@ const emptyForm = {
   color: "",
   city: "",
   description: "",
+  customer_dealer_name: "",
+  engine_capacity: "",
+  engine_no: "",
+  registration_no: "",
+  location: "",
+  registered_city: "",
+  inspection_date: "",
   contact_name: "",
   contact_phone: "",
   contact_whatsapp: "",
@@ -68,12 +84,29 @@ const emptyForm = {
   status: "available" as CarStatus,
 };
 
+type ConditionState = Record<string, number>;
+
+const emptyConditions = (): ConditionState => {
+  const base: ConditionState = { rating_overall: 100 };
+  CONDITION_FIELDS.forEach((f) => (base[f.key as string] = 100));
+  return base;
+};
+
+interface ExistingImage {
+  path: string;
+  url: string;
+}
+
 export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: Props) {
   const [form, setForm] = useState({ ...emptyForm });
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [existingImage, setExistingImage] = useState<string | null>(null);
+  const [conditions, setConditions] = useState<ConditionState>(emptyConditions());
+  const [notInspected, setNotInspected] = useState(false);
+  const [airbags, setAirbags] = useState<"yes" | "no" | "">("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
+  const [existing, setExisting] = useState<ExistingImage[]>([]);
   const [saving, setSaving] = useState(false);
+  const [uploadMsg, setUploadMsg] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -92,51 +125,93 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
         color: editing.color ?? "",
         city: editing.city ?? "",
         description: editing.description ?? "",
+        customer_dealer_name: editing.customer_dealer_name ?? "",
+        engine_capacity: editing.engine_capacity ?? "",
+        engine_no: editing.engine_no ?? "",
+        registration_no: editing.registration_no ?? "",
+        location: editing.location ?? "",
+        registered_city: editing.registered_city ?? "",
+        inspection_date: editing.inspection_date ?? "",
         contact_name: editing.contact_name,
         contact_phone: editing.contact_phone,
         contact_whatsapp: editing.contact_whatsapp ?? "",
         contact_email: editing.contact_email ?? "",
         status: editing.status,
       });
-      setExistingImage(editing.image_url);
-      resolveExistingPreview(editing.image_url);
+      setNotInspected(editing.not_inspected ?? false);
+      setAirbags(editing.airbags_available == null ? "" : editing.airbags_available ? "yes" : "no");
+      setConditions({
+        rating_overall: editing.rating_overall ?? 100,
+        rating_engine: editing.rating_engine ?? 100,
+        rating_brakes: editing.rating_brakes ?? 100,
+        rating_suspension: editing.rating_suspension ?? 100,
+        rating_interior: editing.rating_interior ?? 100,
+        rating_ac_heater: editing.rating_ac_heater ?? 100,
+        rating_electrical: editing.rating_electrical ?? 100,
+        rating_exterior: editing.rating_exterior ?? 100,
+        rating_tyres: editing.rating_tyres ?? 100,
+      });
+      resolveExisting(editing);
     } else {
       setForm({
         ...emptyForm,
         contact_name: defaults?.name ?? "",
+        customer_dealer_name: defaults?.name ?? "",
         contact_phone: defaults?.phone ?? "",
         city: defaults?.city ?? "",
       });
-      setExistingImage(null);
-      setPreview(null);
+      setConditions(emptyConditions());
+      setNotInspected(false);
+      setAirbags("");
+      setExisting([]);
     }
-    setFile(null);
+    setFiles([]);
+    setPreviews([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editing]);
 
-  async function resolveExistingPreview(path: string | null) {
-    if (!path) return setPreview(null);
-    if (path.startsWith("http")) return setPreview(path);
-    const { data } = await supabase.storage.from("car-images").createSignedUrl(path, 3600);
-    setPreview(data?.signedUrl ?? null);
+  async function resolveExisting(car: Car) {
+    const paths = (car.image_urls?.length ? car.image_urls : car.image_url ? [car.image_url] : []) as string[];
+    const resolved = await Promise.all(
+      paths.map(async (path) => {
+        if (path.startsWith("http")) return { path, url: path };
+        const { data } = await supabase.storage.from("car-images").createSignedUrl(path, 3600);
+        return { path, url: data?.signedUrl ?? "" };
+      }),
+    );
+    setExisting(resolved.filter((r) => r.url));
   }
 
   const set = (key: keyof typeof form, value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
 
-  const handleFile = (f: File | null) => {
-    if (!f) return;
-    if (!f.type.startsWith("image/")) {
-      toast.error("Please choose an image file.");
-      return;
-    }
-    if (f.size > 8 * 1024 * 1024) {
-      toast.error("Image must be under 8MB.");
-      return;
-    }
-    setFile(f);
-    setPreview(URL.createObjectURL(f));
+  const addFiles = (list: FileList | null) => {
+    if (!list) return;
+    const incoming = Array.from(list).filter((f) => {
+      if (!f.type.startsWith("image/")) {
+        toast.error(`${f.name} is not an image.`);
+        return false;
+      }
+      if (f.size > 8 * 1024 * 1024) {
+        toast.error(`${f.name} is over 8MB.`);
+        return false;
+      }
+      return true;
+    });
+    if (!incoming.length) return;
+    setFiles((prev) => [...prev, ...incoming]);
+    setPreviews((prev) => [...prev, ...incoming.map((f) => URL.createObjectURL(f))]);
   };
+
+  const removeNew = (i: number) => {
+    setFiles((prev) => prev.filter((_, idx) => idx !== i));
+    setPreviews((prev) => prev.filter((_, idx) => idx !== i));
+  };
+
+  const removeExisting = (i: number) =>
+    setExisting((prev) => prev.filter((_, idx) => idx !== i));
+
+  const totalImages = existing.length + files.length;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,12 +221,20 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
       toast.error(parsed.error.issues[0].message);
       return;
     }
+    if (totalImages < MIN_IMAGES) {
+      toast.error(`Please upload at least ${MIN_IMAGES} photos of the car (${totalImages}/${MIN_IMAGES}).`);
+      return;
+    }
     setSaving(true);
     try {
-      let imagePath = existingImage;
-      if (file) {
-        imagePath = await uploadCarImage(userId, file);
+      let newPaths: string[] = [];
+      if (files.length) {
+        setUploadMsg(`Uploading photos 0/${files.length}...`);
+        newPaths = await uploadCarImages(userId, files, (done, total) =>
+          setUploadMsg(`Uploading photos ${done}/${total}...`),
+        );
       }
+      const allPaths = [...existing.map((e) => e.path), ...newPaths];
       const d = parsed.data;
       const payload: CarInput = {
         title: d.title,
@@ -166,12 +249,31 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
         color: d.color || null,
         city: d.city || null,
         description: d.description || null,
-        image_url: imagePath,
+        image_url: allPaths[0] ?? null,
+        image_urls: allPaths,
         contact_name: d.contact_name,
         contact_phone: d.contact_phone,
         contact_whatsapp: d.contact_whatsapp || null,
         contact_email: d.contact_email || null,
         status: d.status,
+        customer_dealer_name: d.customer_dealer_name,
+        engine_capacity: d.engine_capacity || null,
+        engine_no: d.engine_no || null,
+        registration_no: d.registration_no || null,
+        location: d.location || null,
+        registered_city: d.registered_city || null,
+        inspection_date: notInspected || !d.inspection_date ? null : d.inspection_date,
+        not_inspected: notInspected,
+        airbags_available: airbags === "" ? null : airbags === "yes",
+        rating_overall: conditions.rating_overall,
+        rating_engine: conditions.rating_engine,
+        rating_brakes: conditions.rating_brakes,
+        rating_suspension: conditions.rating_suspension,
+        rating_interior: conditions.rating_interior,
+        rating_ac_heater: conditions.rating_ac_heater,
+        rating_electrical: conditions.rating_electrical,
+        rating_exterior: conditions.rating_exterior,
+        rating_tyres: conditions.rating_tyres,
       };
       if (editing) {
         await updateCar(editing.id, payload);
@@ -186,6 +288,7 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
       toast.error(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setSaving(false);
+      setUploadMsg("");
     }
   };
 
@@ -224,53 +327,47 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
               {editing ? "Edit your listing" : "List your car"}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Fill in your car's details and contact info. Fields marked * are required.
+              Fill in your car's details. Fields marked * are required.
             </p>
 
-            {/* Image */}
-            <div className="mt-6">
-              <span className="mb-1.5 block text-xs uppercase tracking-widest text-muted-foreground">
-                Photo
-              </span>
+            {/* Images */}
+            <SectionTitle>Photos (at least {MIN_IMAGES})</SectionTitle>
+            <p className="-mt-3 mb-3 text-xs text-muted-foreground">
+              {totalImages}/{MIN_IMAGES} uploaded
+              {totalImages < MIN_IMAGES && " — add more to publish"}
+            </p>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {existing.map((img, i) => (
+                <Thumb key={`e-${img.path}`} url={img.url} onRemove={() => removeExisting(i)} />
+              ))}
+              {previews.map((url, i) => (
+                <Thumb key={`n-${i}`} url={url} onRemove={() => removeNew(i)} />
+              ))}
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border bg-background/40 transition-colors hover:border-primary"
+                className="flex aspect-square items-center justify-center rounded-xl border border-dashed border-border bg-background/40 text-muted-foreground transition-colors hover:border-primary hover:text-primary"
               >
-                {preview ? (
-                  <img src={preview} alt="Preview" className="h-full w-full object-cover" />
-                ) : (
-                  <span className="flex flex-col items-center gap-2 text-muted-foreground">
-                    <Upload className="h-7 w-7" />
-                    <span className="text-sm">Click to upload a photo</span>
-                  </span>
-                )}
+                <Upload className="h-6 w-6" />
               </button>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
-              />
-              {preview && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFile(null);
-                    setPreview(null);
-                    setExistingImage(null);
-                  }}
-                  className="mt-2 flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"
-                >
-                  <ImageOff className="h-3 w-3" /> Remove photo
-                </button>
-              )}
             </div>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={(e) => addFiles(e.target.files)}
+            />
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {/* Car details */}
+            <SectionTitle>Car details</SectionTitle>
+            <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Ad title *" full>
                 <Input value={form.title} onChange={(v) => set("title", v)} placeholder="e.g. 2021 Toyota Corolla Altis" />
+              </Field>
+              <Field label="Customer / Dealer name *">
+                <Input value={form.customer_dealer_name} onChange={(v) => set("customer_dealer_name", v)} placeholder="Name" />
               </Field>
               <Field label="Brand *">
                 <Input value={form.brand} onChange={(v) => set("brand", v)} placeholder="Toyota" />
@@ -287,17 +384,32 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
               <Field label="Category">
                 <Select value={form.category} onChange={(v) => set("category", v)} options={CATEGORIES} placeholder="Select category" />
               </Field>
-              <Field label="Fuel type">
-                <Select value={form.fuel_type} onChange={(v) => set("fuel_type", v)} options={FUEL_TYPES} placeholder="Select fuel" />
-              </Field>
-              <Field label="Transmission">
-                <Select value={form.transmission} onChange={(v) => set("transmission", v)} options={TRANSMISSIONS} placeholder="Select transmission" />
+              <Field label="Engine capacity">
+                <Input value={form.engine_capacity} onChange={(v) => set("engine_capacity", v)} placeholder="e.g. 1300 cc" />
               </Field>
               <Field label="Mileage (km)">
                 <Input value={form.mileage} onChange={(v) => set("mileage", v)} type="number" placeholder="45000" />
               </Field>
+              <Field label="Transmission type">
+                <Select value={form.transmission} onChange={(v) => set("transmission", v)} options={TRANSMISSIONS} placeholder="Select transmission" />
+              </Field>
+              <Field label="Fuel type">
+                <Select value={form.fuel_type} onChange={(v) => set("fuel_type", v)} options={FUEL_TYPES} placeholder="Select fuel" />
+              </Field>
               <Field label="Color">
                 <Input value={form.color} onChange={(v) => set("color", v)} placeholder="White" />
+              </Field>
+              <Field label="Engine no.">
+                <Input value={form.engine_no} onChange={(v) => set("engine_no", v)} placeholder="Engine number" />
+              </Field>
+              <Field label="Registration no.">
+                <Input value={form.registration_no} onChange={(v) => set("registration_no", v)} placeholder="e.g. ABC-123" />
+              </Field>
+              <Field label="Registered city">
+                <Input value={form.registered_city} onChange={(v) => set("registered_city", v)} placeholder="Rawalpindi" />
+              </Field>
+              <Field label="Location">
+                <Input value={form.location} onChange={(v) => set("location", v)} placeholder="Where the car is" />
               </Field>
               <Field label="City">
                 <Input value={form.city} onChange={(v) => set("city", v)} placeholder="Lahore" />
@@ -308,6 +420,23 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
                   onChange={(v) => set("status", v)}
                   options={(Object.keys(STATUS_LABELS) as CarStatus[]).map((s) => ({ value: s, label: STATUS_LABELS[s] }))}
                 />
+              </Field>
+              <Field label="Inspection date">
+                <Input
+                  value={notInspected ? "" : form.inspection_date}
+                  onChange={(v) => set("inspection_date", v)}
+                  type="date"
+                  disabled={notInspected}
+                />
+                <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={notInspected}
+                    onChange={(e) => setNotInspected(e.target.checked)}
+                    className="h-4 w-4 accent-[var(--primary)]"
+                  />
+                  Not inspected
+                </label>
               </Field>
               <Field label="Description" full>
                 <textarea
@@ -320,25 +449,70 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
               </Field>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-border bg-background/30 p-4">
-              <h3 className="text-sm font-semibold">Contact information</h3>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <Field label="Contact name *">
-                  <Input value={form.contact_name} onChange={(v) => set("contact_name", v)} placeholder="Your name" />
-                </Field>
-                <Field label="Phone *">
-                  <Input value={form.contact_phone} onChange={(v) => set("contact_phone", v)} placeholder="+92 300 1234567" />
-                </Field>
-                <Field label="WhatsApp">
-                  <Input value={form.contact_whatsapp} onChange={(v) => set("contact_whatsapp", v)} placeholder="+92 300 1234567" />
-                </Field>
-                <Field label="Email">
-                  <Input value={form.contact_email} onChange={(v) => set("contact_email", v)} type="email" placeholder="you@email.com" />
-                </Field>
+            {/* Safety */}
+            <SectionTitle>Safety</SectionTitle>
+            <Field label="Air bags available?">
+              <div className="flex gap-2">
+                {(["yes", "no"] as const).map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setAirbags(opt)}
+                    className={`flex-1 rounded-xl border px-4 py-3 text-sm font-medium capitalize transition-colors ${
+                      airbags === opt
+                        ? "border-primary bg-primary/10 text-foreground"
+                        : "border-border bg-background/40 text-muted-foreground hover:border-primary"
+                    }`}
+                  >
+                    {opt === "yes" ? "Available" : "Not available"}
+                  </button>
+                ))}
               </div>
+            </Field>
+
+            {/* Condition summary */}
+            <SectionTitle>Condition summary</SectionTitle>
+            <p className="-mt-3 mb-4 text-xs text-muted-foreground">
+              Rate what percent of each is working perfectly.
+            </p>
+            <div className="space-y-4">
+              <Slider
+                label="Overall rating"
+                value={conditions.rating_overall}
+                onChange={(v) => setConditions((c) => ({ ...c, rating_overall: v }))}
+                highlight
+              />
+              {CONDITION_FIELDS.map((f) => (
+                <Slider
+                  key={f.key as string}
+                  label={f.label}
+                  value={conditions[f.key as string]}
+                  onChange={(v) => setConditions((c) => ({ ...c, [f.key as string]: v }))}
+                />
+              ))}
             </div>
 
-            <div className="mt-6 flex justify-end gap-3">
+            {/* Contact */}
+            <SectionTitle>Contact information</SectionTitle>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Contact name *">
+                <Input value={form.contact_name} onChange={(v) => set("contact_name", v)} placeholder="Your name" />
+              </Field>
+              <Field label="Phone *">
+                <Input value={form.contact_phone} onChange={(v) => set("contact_phone", v)} placeholder="+92 300 1234567" />
+              </Field>
+              <Field label="WhatsApp">
+                <Input value={form.contact_whatsapp} onChange={(v) => set("contact_whatsapp", v)} placeholder="+92 300 1234567" />
+              </Field>
+              <Field label="Email">
+                <Input value={form.contact_email} onChange={(v) => set("contact_email", v)} type="email" placeholder="you@email.com" />
+              </Field>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-3">
+              {uploadMsg && (
+                <span className="mr-auto text-xs text-muted-foreground">{uploadMsg}</span>
+              )}
               <button
                 type="button"
                 onClick={onClose}
@@ -362,6 +536,30 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
   );
 }
 
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h3 className="mb-4 mt-8 border-t border-border pt-6 text-sm font-semibold uppercase tracking-widest text-primary">
+      {children}
+    </h3>
+  );
+}
+
+function Thumb({ url, onRemove }: { url: string; onRemove: () => void }) {
+  return (
+    <div className="group relative aspect-square overflow-hidden rounded-xl border border-border">
+      <img src={url} alt="Car" className="h-full w-full object-cover" />
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label="Remove photo"
+        className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-background/80 text-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
+}
+
 function Field({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
   return (
     <label className={`block ${full ? "sm:col-span-2" : ""}`}>
@@ -371,24 +569,57 @@ function Field({ label, children, full }: { label: string; children: React.React
   );
 }
 
+function Slider({
+  label,
+  value,
+  onChange,
+  highlight,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  highlight?: boolean;
+}) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center justify-between text-sm">
+        <span className={highlight ? "font-semibold" : "text-muted-foreground"}>{label}</span>
+        <span className={`font-semibold ${highlight ? "text-gradient" : "text-foreground"}`}>{value}%</span>
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        step={5}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full accent-[var(--primary)]"
+      />
+    </div>
+  );
+}
+
 function Input({
   value,
   onChange,
   type = "text",
   placeholder,
+  disabled,
 }: {
   value: string;
   onChange: (v: string) => void;
   type?: string;
   placeholder?: string;
+  disabled?: boolean;
 }) {
   return (
     <input
       type={type}
       value={value}
       placeholder={placeholder}
+      disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-xl border border-border bg-background/40 px-4 py-3 text-sm outline-none focus:border-primary"
+      className="w-full rounded-xl border border-border bg-background/40 px-4 py-3 text-sm outline-none focus:border-primary disabled:opacity-50"
     />
   );
 }

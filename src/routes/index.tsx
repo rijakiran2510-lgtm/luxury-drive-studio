@@ -9,7 +9,7 @@ import { Inventory } from "@/components/site/Inventory";
 import { Stats } from "@/components/site/Stats";
 import { WhyChooseUs } from "@/components/site/WhyChooseUs";
 import { Services } from "@/components/site/Services";
-import { Testimonials } from "@/components/site/Testimonials";
+import { Reviews } from "@/components/site/Reviews";
 import { Founder } from "@/components/site/Founder";
 import { ContactSection } from "@/components/site/ContactSection";
 import { Footer } from "@/components/site/Footer";
@@ -37,11 +37,23 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return !window.sessionStorage.getItem("ch-loaded");
+  });
+
+  const handleDone = () => {
+    try {
+      window.sessionStorage.setItem("ch-loaded", "1");
+    } catch {
+      /* ignore */
+    }
+    setLoading(false);
+  };
 
   return (
     <ErrorBoundary>
-      {loading && <LoadingScreen onDone={() => setLoading(false)} />}
+      {loading && <LoadingScreen onDone={handleDone} />}
       <div className="relative">
         <Navbar />
         <main>
@@ -51,7 +63,7 @@ function Index() {
           <Stats />
           <WhyChooseUs />
           <Services />
-          <Testimonials />
+          <Reviews />
           <Founder />
           <ContactSection />
         </main>
