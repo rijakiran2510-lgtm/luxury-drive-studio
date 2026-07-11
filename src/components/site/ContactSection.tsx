@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { CheckCircle2, Loader2, MapPin, Phone, Mail, Clock } from "lucide-react";
+import { CheckCircle2, Loader2, MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
 import suvVideo from "@/assets/suv-hero.mp4.asset.json";
 
