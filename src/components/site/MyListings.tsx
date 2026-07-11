@@ -21,6 +21,10 @@ export function MyListings() {
   const userId = user?.id ?? "";
   const queryClient = useQueryClient();
 
+  const emailVerified = !!user?.email_confirmed_at;
+  const phoneOnFile = !!profile?.phone?.trim();
+  const canList = emailVerified && phoneOnFile;
+
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Car | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -38,6 +42,14 @@ export function MyListings() {
   };
 
   const openAdd = () => {
+    if (!emailVerified) {
+      toast.error("Please verify your email first — check your inbox for the confirmation link.");
+      return;
+    }
+    if (!phoneOnFile) {
+      toast.error("Add and save your phone number in your profile before listing a car.");
+      return;
+    }
     setEditing(null);
     setFormOpen(true);
   };
