@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import jeepImage from "@/assets/jeep-loader.png.asset.json";
+import loaderVideo from "@/assets/loader.mp4.asset.json";
 
 const WORDS = ["Luxury", "Performance", "Precision", "Trust"];
-const DURATION = 2600; // total loading time in ms
+const MAX_DURATION = 9000; // safety fallback in ms if the video never fires "ended"
 
 export function LoadingScreen({ onDone }: { onDone: () => void }) {
   const [progress, setProgress] = useState(0);
   const [wordIndex, setWordIndex] = useState(0);
   const [hidden, setHidden] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const doneCalled = useRef(false);
 
   const finish = () => {
@@ -16,31 +17,33 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
     doneCalled.current = true;
     setProgress(100);
     setHidden(true);
-    setTimeout(onDone, 800);
+    setTimeout(onDone, 700);
   };
 
   useEffect(() => {
     const wordTimer = setInterval(
       () => setWordIndex((i) => (i + 1) % WORDS.length),
-      700,
+      800,
     );
 
-    const start = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const pct = Math.min(100, Math.round(((now - start) / DURATION) * 100));
-      setProgress(pct);
-      if (pct >= 100) {
-        finish();
-        return;
-      }
-      raf = requestAnimationFrame(tick);
+    const video = videoRef.current;
+    const onTime = () => {
+      if (!video || !video.duration) return;
+      setProgress(Math.min(100, Math.round((video.currentTime / video.duration) * 100)));
     };
-    raf = requestAnimationFrame(tick);
+    video?.addEventListener("timeupdate", onTime);
+    video?.addEventListener("ended", finish);
+    video?.play().catch(() => {
+      /* autoplay may be blocked — fallback timer handles it */
+    });
+
+    const fallback = setTimeout(finish, MAX_DURATION);
 
     return () => {
       clearInterval(wordTimer);
-      cancelAnimationFrame(raf);
+      clearTimeout(fallback);
+      video?.removeEventListener("timeupdate", onTime);
+      video?.removeEventListener("ended", finish);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -53,10 +56,17 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
           exit={{ opacity: 0, filter: "blur(10px)" }}
           transition={{ duration: 0.7, ease: "easeInOut" }}
         >
-          {/* Ambient glow */}
-          <div className="pointer-events-none absolute inset-0">
-            <div className="absolute left-1/2 top-1/2 h-[60vh] w-[60vh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 blur-[120px]" />
-          </div>
+          {/* Cinematic video */}
+          <video
+            ref={videoRef}
+            src={loaderVideo.url}
+            muted
+            autoPlay
+            playsInline
+            preload="auto"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background via-background/40 to-background/70" />
 
           <div className="relative z-10 flex w-full max-w-xl flex-col items-center gap-6 px-6 text-center">
             <div className="flex items-center gap-3">
@@ -64,26 +74,6 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
               <span className="text-sm font-semibold uppercase tracking-[0.5em] text-muted-foreground">
                 Car Home
               </span>
-            </div>
-
-            {/* Animated Jeep driving in */}
-            <div className="relative w-full">
-              <motion.img
-                src={jeepImage.url}
-                alt="Car Home loading"
-                width={620}
-                height={620}
-                initial={{ x: -40, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                className="mx-auto w-full max-w-[420px] select-none"
-              />
-              <motion.div
-                aria-hidden
-                className="absolute left-0 right-0 top-[62%] mx-auto h-8 bg-gradient-to-r from-transparent via-primary/25 to-transparent blur-md"
-                animate={{ opacity: [0.3, 0.7, 0.3] }}
-                transition={{ duration: 1.4, repeat: Infinity }}
-              />
             </div>
 
             <h1 className="font-serif-italic text-4xl leading-none sm:text-6xl">
