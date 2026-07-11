@@ -66,8 +66,14 @@ export function ContactSection() {
           <div className="mt-10 space-y-4">
             <Info icon={<MapPin className="h-5 w-5" />} title="Our Location" text="Main Peshawar Road, Rawalpindi" />
             <Info icon={<Clock className="h-5 w-5" />} title="Working Hours" text="Mon – Sat · 10:00 AM – 9:00 PM" />
-            <Info icon={<Phone className="h-5 w-5" />} title="Call Us" text="+92 300 1234567" />
-            <Info icon={<Mail className="h-5 w-5" />} title="Email" text="sales@carhome.pk" />
+            <Info icon={<Phone className="h-5 w-5" />} title="Call Us" text="0325-5603355" href="tel:+923255603355" />
+            <Info
+              icon={<MessageCircle className="h-5 w-5" />}
+              title="WhatsApp"
+              text="0325-5603355"
+              href="https://wa.me/923255603355"
+            />
+            <Info icon={<Mail className="h-5 w-5" />} title="Email" text="carhubb2026@gmail.com" href="mailto:carhubb2026@gmail.com" />
           </div>
         </div>
 
