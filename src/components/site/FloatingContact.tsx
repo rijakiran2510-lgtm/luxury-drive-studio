@@ -5,11 +5,11 @@ import { MessageCircle, Phone, Mail, Plus, X } from "lucide-react";
 const ACTIONS = [
   {
     label: "WhatsApp",
-    href: "https://wa.me/923001234567",
+    href: "https://wa.me/923255603355",
     icon: MessageCircle,
   },
-  { label: "Call", href: "tel:+923001234567", icon: Phone },
-  { label: "Email", href: "mailto:sales@carhome.pk", icon: Mail },
+  { label: "Call", href: "tel:+923255603355", icon: Phone },
+  { label: "Email", href: "mailto:carhubb2026@gmail.com", icon: Mail },
 ];
 
 export function FloatingContact() {
