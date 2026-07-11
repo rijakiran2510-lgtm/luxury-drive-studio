@@ -55,8 +55,26 @@ export function Footer() {
           <h4 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Contact</h4>
           <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
             <li>Main Peshawar Road, Rawalpindi</li>
-            <li>+92 300 1234567</li>
-            <li>sales@carhome.pk</li>
+            <li>
+              <a href="tel:+923255603355" className="transition-colors hover:text-primary">
+                0325-5603355
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://wa.me/923255603355"
+                target="_blank"
+                rel="noreferrer"
+                className="transition-colors hover:text-primary"
+              >
+                WhatsApp: 0325-5603355
+              </a>
+            </li>
+            <li>
+              <a href="mailto:carhubb2026@gmail.com" className="transition-colors hover:text-primary">
+                carhubb2026@gmail.com
+              </a>
+            </li>
             <li>Mon – Sat · 10AM – 9PM</li>
           </ul>
         </div>

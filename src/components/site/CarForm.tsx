@@ -36,19 +36,19 @@ const schema = z.object({
   model: z.string().trim().min(1, "Model is required").max(60),
   year: z.coerce.number().int().min(1900, "Enter a valid year").max(currentYear + 1),
   price: z.coerce.number().positive("Enter a valid price").max(1_000_000_000),
-  category: z.string().trim().max(40).optional().or(z.literal("")),
-  fuel_type: z.string().trim().max(40).optional().or(z.literal("")),
-  transmission: z.string().trim().max(40).optional().or(z.literal("")),
-  mileage: z.coerce.number().int().min(0).max(2_000_000).optional().or(z.literal("")),
-  color: z.string().trim().max(40).optional().or(z.literal("")),
+  category: z.string().trim().min(1, "Category is required").max(40),
+  fuel_type: z.string().trim().min(1, "Fuel type is required").max(40),
+  transmission: z.string().trim().min(1, "Transmission type is required").max(40),
+  mileage: z.coerce.number({ invalid_type_error: "Mileage is required" }).int().min(0).max(2_000_000),
+  color: z.string().trim().min(1, "Color is required").max(40),
   city: z.string().trim().max(60).optional().or(z.literal("")),
   description: z.string().trim().max(2000).optional().or(z.literal("")),
   customer_dealer_name: z.string().trim().min(2, "Customer/Dealer name is required").max(100),
-  engine_capacity: z.string().trim().max(40).optional().or(z.literal("")),
+  engine_capacity: z.string().trim().min(1, "Engine capacity is required").max(40),
   engine_no: z.string().trim().max(60).optional().or(z.literal("")),
   registration_no: z.string().trim().max(60).optional().or(z.literal("")),
-  location: z.string().trim().max(120).optional().or(z.literal("")),
-  registered_city: z.string().trim().max(60).optional().or(z.literal("")),
+  location: z.string().trim().min(1, "Location city is required").max(120),
+  registered_city: z.string().trim().min(1, "Registered city is required").max(60),
   inspection_date: z.string().max(20).optional().or(z.literal("")),
   contact_name: z.string().trim().min(2, "Contact name is required").max(100),
   contact_phone: z.string().trim().min(6, "Contact phone is required").max(20),
@@ -221,6 +221,10 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
       toast.error(parsed.error.issues[0].message);
       return;
     }
+    if (!notInspected && !form.inspection_date) {
+      toast.error("Please provide the inspection date, or tick \"Not inspected\".");
+      return;
+    }
     if (totalImages < MIN_IMAGES) {
       toast.error(`Please upload at least ${MIN_IMAGES} photos of the car (${totalImages}/${MIN_IMAGES}).`);
       return;
@@ -245,7 +249,7 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
         category: d.category || null,
         fuel_type: d.fuel_type || null,
         transmission: d.transmission || null,
-        mileage: d.mileage === "" || d.mileage == null ? null : Number(d.mileage),
+        mileage: Number(d.mileage),
         color: d.color || null,
         city: d.city || null,
         description: d.description || null,
@@ -381,22 +385,22 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
               <Field label="Price (PKR) *">
                 <Input value={form.price} onChange={(v) => set("price", v)} type="number" placeholder="4500000" />
               </Field>
-              <Field label="Category">
+              <Field label="Category *">
                 <Select value={form.category} onChange={(v) => set("category", v)} options={CATEGORIES} placeholder="Select category" />
               </Field>
-              <Field label="Engine capacity">
+              <Field label="Engine capacity *">
                 <Input value={form.engine_capacity} onChange={(v) => set("engine_capacity", v)} placeholder="e.g. 1300 cc" />
               </Field>
-              <Field label="Mileage (km)">
+              <Field label="Mileage (km) *">
                 <Input value={form.mileage} onChange={(v) => set("mileage", v)} type="number" placeholder="45000" />
               </Field>
-              <Field label="Transmission type">
+              <Field label="Transmission type *">
                 <Select value={form.transmission} onChange={(v) => set("transmission", v)} options={TRANSMISSIONS} placeholder="Select transmission" />
               </Field>
-              <Field label="Fuel type">
+              <Field label="Fuel type *">
                 <Select value={form.fuel_type} onChange={(v) => set("fuel_type", v)} options={FUEL_TYPES} placeholder="Select fuel" />
               </Field>
-              <Field label="Color">
+              <Field label="Color *">
                 <Input value={form.color} onChange={(v) => set("color", v)} placeholder="White" />
               </Field>
               <Field label="Engine no.">
@@ -405,10 +409,10 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
               <Field label="Registration no.">
                 <Input value={form.registration_no} onChange={(v) => set("registration_no", v)} placeholder="e.g. ABC-123" />
               </Field>
-              <Field label="Registered city">
+              <Field label="Registered city *">
                 <Input value={form.registered_city} onChange={(v) => set("registered_city", v)} placeholder="Rawalpindi" />
               </Field>
-              <Field label="Location">
+              <Field label="Location city *">
                 <Input value={form.location} onChange={(v) => set("location", v)} placeholder="Where the car is" />
               </Field>
               <Field label="City">
@@ -421,7 +425,7 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
                   options={(Object.keys(STATUS_LABELS) as CarStatus[]).map((s) => ({ value: s, label: STATUS_LABELS[s] }))}
                 />
               </Field>
-              <Field label="Inspection date">
+              <Field label="Inspection date *">
                 <Input
                   value={notInspected ? "" : form.inspection_date}
                   onChange={(v) => set("inspection_date", v)}

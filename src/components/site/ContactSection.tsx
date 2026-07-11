@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { CheckCircle2, Loader2, MapPin, Phone, Mail, Clock } from "lucide-react";
+import { CheckCircle2, Loader2, MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
 import suvVideo from "@/assets/suv-hero.mp4.asset.json";
 
@@ -66,8 +66,14 @@ export function ContactSection() {
           <div className="mt-10 space-y-4">
             <Info icon={<MapPin className="h-5 w-5" />} title="Our Location" text="Main Peshawar Road, Rawalpindi" />
             <Info icon={<Clock className="h-5 w-5" />} title="Working Hours" text="Mon – Sat · 10:00 AM – 9:00 PM" />
-            <Info icon={<Phone className="h-5 w-5" />} title="Call Us" text="+92 300 1234567" />
-            <Info icon={<Mail className="h-5 w-5" />} title="Email" text="sales@carhome.pk" />
+            <Info icon={<Phone className="h-5 w-5" />} title="Call Us" text="0325-5603355" href="tel:+923255603355" />
+            <Info
+              icon={<MessageCircle className="h-5 w-5" />}
+              title="WhatsApp"
+              text="0325-5603355"
+              href="https://wa.me/923255603355"
+            />
+            <Info icon={<Mail className="h-5 w-5" />} title="Email" text="carhubb2026@gmail.com" href="mailto:carhubb2026@gmail.com" />
           </div>
         </div>
 
@@ -168,9 +174,19 @@ export function ContactSection() {
   );
 }
 
-function Info({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
-  return (
-    <div className="flex items-center gap-4 rounded-2xl border border-border bg-surface/60 p-4">
+function Info({
+  icon,
+  title,
+  text,
+  href,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  text: string;
+  href?: string;
+}) {
+  const content = (
+    <>
       <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-accent text-primary-foreground">
         {icon}
       </span>
@@ -178,8 +194,23 @@ function Info({ icon, title, text }: { icon: React.ReactNode; title: string; tex
         <p className="text-sm font-semibold">{title}</p>
         <p className="text-sm text-muted-foreground">{text}</p>
       </div>
-    </div>
+    </>
   );
+  const className =
+    "flex items-center gap-4 rounded-2xl border border-border bg-surface/60 p-4 transition-colors hover:border-primary";
+  if (href) {
+    return (
+      <a
+        href={href}
+        target={href.startsWith("http") ? "_blank" : undefined}
+        rel={href.startsWith("http") ? "noreferrer" : undefined}
+        className={className}
+      >
+        {content}
+      </a>
+    );
+  }
+  return <div className={className}>{content}</div>;
 }
 
 function FormField({

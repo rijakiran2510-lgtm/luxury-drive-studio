@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Plus, Pencil, Trash2, Loader2, Car as CarIcon, ImageOff, RotateCcw } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Car as CarIcon, ImageOff, RotateCcw, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import {
   getMyCars,
@@ -21,6 +21,10 @@ export function MyListings() {
   const userId = user?.id ?? "";
   const queryClient = useQueryClient();
 
+  const emailVerified = !!user?.email_confirmed_at;
+  const phoneOnFile = !!profile?.phone?.trim();
+  const canList = emailVerified && phoneOnFile;
+
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Car | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -38,6 +42,14 @@ export function MyListings() {
   };
 
   const openAdd = () => {
+    if (!emailVerified) {
+      toast.error("Please verify your email first — check your inbox for the confirmation link.");
+      return;
+    }
+    if (!phoneOnFile) {
+      toast.error("Add and save your phone number in your profile before listing a car.");
+      return;
+    }
     setEditing(null);
     setFormOpen(true);
   };
@@ -89,6 +101,20 @@ export function MyListings() {
           <Plus className="h-4 w-4" /> Add a car
         </button>
       </div>
+
+      {!canList && (
+        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 text-sm">
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+          <div className="text-muted-foreground">
+            <p className="font-medium text-foreground">Verify your account to list a car</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+              {!emailVerified && <li>Confirm your email using the link we sent to your inbox.</li>}
+              {!phoneOnFile && <li>Add and save your phone number in the profile panel.</li>}
+            </ul>
+          </div>
+        </div>
+      )}
+
 
       <div className="mt-6">
         {isLoading && (

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ErrorBoundary } from "@/components/site/ErrorBoundary";
 import { LoadingScreen } from "@/components/site/LoadingScreen";
@@ -37,10 +37,15 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [loading, setLoading] = useState(() => {
-    if (typeof window === "undefined") return true;
-    return !window.sessionStorage.getItem("ch-loaded");
-  });
+  // Start false so SSR and first client render match (avoids hydration
+  // mismatch); enable the loader after mount, only once per session.
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!window.sessionStorage.getItem("ch-loaded")) {
+      setLoading(true);
+    }
+  }, []);
 
   const handleDone = () => {
     try {
