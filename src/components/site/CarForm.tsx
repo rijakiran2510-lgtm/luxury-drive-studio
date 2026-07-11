@@ -221,6 +221,10 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
       toast.error(parsed.error.issues[0].message);
       return;
     }
+    if (!notInspected && !form.inspection_date) {
+      toast.error("Please provide the inspection date, or tick \"Not inspected\".");
+      return;
+    }
     if (totalImages < MIN_IMAGES) {
       toast.error(`Please upload at least ${MIN_IMAGES} photos of the car (${totalImages}/${MIN_IMAGES}).`);
       return;
