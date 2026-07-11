@@ -425,7 +425,7 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
                   options={(Object.keys(STATUS_LABELS) as CarStatus[]).map((s) => ({ value: s, label: STATUS_LABELS[s] }))}
                 />
               </Field>
-              <Field label="Inspection date">
+              <Field label="Inspection date *">
                 <Input
                   value={notInspected ? "" : form.inspection_date}
                   onChange={(v) => set("inspection_date", v)}
