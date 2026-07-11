@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Plus, Pencil, Trash2, Loader2, Car as CarIcon, ImageOff, RotateCcw } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Car as CarIcon, ImageOff, RotateCcw, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import {
   getMyCars,
