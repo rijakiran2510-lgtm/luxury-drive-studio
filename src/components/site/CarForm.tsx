@@ -385,22 +385,22 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
               <Field label="Price (PKR) *">
                 <Input value={form.price} onChange={(v) => set("price", v)} type="number" placeholder="4500000" />
               </Field>
-              <Field label="Category">
+              <Field label="Category *">
                 <Select value={form.category} onChange={(v) => set("category", v)} options={CATEGORIES} placeholder="Select category" />
               </Field>
-              <Field label="Engine capacity">
+              <Field label="Engine capacity *">
                 <Input value={form.engine_capacity} onChange={(v) => set("engine_capacity", v)} placeholder="e.g. 1300 cc" />
               </Field>
-              <Field label="Mileage (km)">
+              <Field label="Mileage (km) *">
                 <Input value={form.mileage} onChange={(v) => set("mileage", v)} type="number" placeholder="45000" />
               </Field>
-              <Field label="Transmission type">
+              <Field label="Transmission type *">
                 <Select value={form.transmission} onChange={(v) => set("transmission", v)} options={TRANSMISSIONS} placeholder="Select transmission" />
               </Field>
-              <Field label="Fuel type">
+              <Field label="Fuel type *">
                 <Select value={form.fuel_type} onChange={(v) => set("fuel_type", v)} options={FUEL_TYPES} placeholder="Select fuel" />
               </Field>
-              <Field label="Color">
+              <Field label="Color *">
                 <Input value={form.color} onChange={(v) => set("color", v)} placeholder="White" />
               </Field>
               <Field label="Engine no.">
@@ -409,10 +409,10 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
               <Field label="Registration no.">
                 <Input value={form.registration_no} onChange={(v) => set("registration_no", v)} placeholder="e.g. ABC-123" />
               </Field>
-              <Field label="Registered city">
+              <Field label="Registered city *">
                 <Input value={form.registered_city} onChange={(v) => set("registered_city", v)} placeholder="Rawalpindi" />
               </Field>
-              <Field label="Location">
+              <Field label="Location city *">
                 <Input value={form.location} onChange={(v) => set("location", v)} placeholder="Where the car is" />
               </Field>
               <Field label="City">
