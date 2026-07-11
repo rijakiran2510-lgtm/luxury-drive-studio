@@ -245,7 +245,7 @@ export function CarForm({ open, onClose, onSaved, userId, editing, defaults }: P
         category: d.category || null,
         fuel_type: d.fuel_type || null,
         transmission: d.transmission || null,
-        mileage: d.mileage === "" || d.mileage == null ? null : Number(d.mileage),
+        mileage: Number(d.mileage),
         color: d.color || null,
         city: d.city || null,
         description: d.description || null,
