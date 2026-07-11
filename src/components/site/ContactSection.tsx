@@ -174,9 +174,19 @@ export function ContactSection() {
   );
 }
 
-function Info({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
-  return (
-    <div className="flex items-center gap-4 rounded-2xl border border-border bg-surface/60 p-4">
+function Info({
+  icon,
+  title,
+  text,
+  href,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  text: string;
+  href?: string;
+}) {
+  const content = (
+    <>
       <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-accent text-primary-foreground">
         {icon}
       </span>
@@ -184,8 +194,23 @@ function Info({ icon, title, text }: { icon: React.ReactNode; title: string; tex
         <p className="text-sm font-semibold">{title}</p>
         <p className="text-sm text-muted-foreground">{text}</p>
       </div>
-    </div>
+    </>
   );
+  const className =
+    "flex items-center gap-4 rounded-2xl border border-border bg-surface/60 p-4 transition-colors hover:border-primary";
+  if (href) {
+    return (
+      <a
+        href={href}
+        target={href.startsWith("http") ? "_blank" : undefined}
+        rel={href.startsWith("http") ? "noreferrer" : undefined}
+        className={className}
+      >
+        {content}
+      </a>
+    );
+  }
+  return <div className={className}>{content}</div>;
 }
 
 function FormField({
