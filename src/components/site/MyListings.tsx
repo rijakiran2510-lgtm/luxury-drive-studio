@@ -102,6 +102,20 @@ export function MyListings() {
         </button>
       </div>
 
+      {!canList && (
+        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 text-sm">
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+          <div className="text-muted-foreground">
+            <p className="font-medium text-foreground">Verify your account to list a car</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+              {!emailVerified && <li>Confirm your email using the link we sent to your inbox.</li>}
+              {!phoneOnFile && <li>Add and save your phone number in the profile panel.</li>}
+            </ul>
+          </div>
+        </div>
+      )}
+
+
       <div className="mt-6">
         {isLoading && (
           <div className="flex items-center justify-center py-16">
