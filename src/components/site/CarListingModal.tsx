@@ -1,15 +1,20 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Phone, MessageCircle, Mail, MapPin, User, ImageOff } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { X, Phone, MessageCircle, Mail, MapPin, User, ImageOff, Lock } from "lucide-react";
 import type { CarWithImage } from "@/services/carsApi";
 import { formatPrice, STATUS_LABELS } from "@/services/carsApi";
+import { useAuth } from "@/hooks/useAuth";
 
 interface Props {
   car: CarWithImage | null;
   onClose: () => void;
 }
 
+
 export function CarListingModal({ car, onClose }: Props) {
+  const { isAuthenticated } = useAuth();
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -101,48 +106,67 @@ export function CarListingModal({ car, onClose }: Props) {
                 ))}
               </div>
 
-              <div className="rounded-2xl border border-border bg-background/40 p-4">
-                <div className="flex items-center gap-2 text-sm font-semibold">
-                  <User className="h-4 w-4 text-primary" /> {car.contact_name}
+              {isAuthenticated ? (
+                <div className="rounded-2xl border border-border bg-background/40 p-4">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <User className="h-4 w-4 text-primary" /> {car.contact_name}
+                  </div>
+                  <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                    <Phone className="h-3 w-3" /> {car.contact_phone}
+                    {car.city && (
+                      <>
+                        <span className="mx-1">·</span>
+                        <MapPin className="h-3 w-3" /> {car.city}
+                      </>
+                    )}
+                  </p>
                 </div>
-                <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                  <Phone className="h-3 w-3" /> {car.contact_phone}
-                  {car.city && (
-                    <>
-                      <span className="mx-1">·</span>
-                      <MapPin className="h-3 w-3" /> {car.city}
-                    </>
-                  )}
-                </p>
-              </div>
+              ) : (
+                <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-background/40 p-5 text-center">
+                  <Lock className="h-6 w-6 text-primary" />
+                  <p className="text-sm font-semibold">Seller contact is hidden</p>
+                  <p className="text-xs text-muted-foreground">
+                    Sign in to view the seller's name, phone number and contact options.
+                  </p>
+                  <Link
+                    to="/auth"
+                    onClick={onClose}
+                    className="mt-1 rounded-full bg-gradient-accent px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+                  >
+                    Sign in to view
+                  </Link>
+                </div>
+              )}
             </div>
 
-            <div className="grid grid-cols-1 gap-2 border-t border-border p-4 sm:grid-cols-3">
-              <a
-                href={`tel:${car.contact_phone.replace(/\s/g, "")}`}
-                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-accent py-3 text-sm font-semibold text-primary-foreground"
-              >
-                <Phone className="h-4 w-4" /> Call seller
-              </a>
-              {car.contact_whatsapp && (
+            {isAuthenticated && (
+              <div className="grid grid-cols-1 gap-2 border-t border-border p-4 sm:grid-cols-3">
                 <a
-                  href={`https://wa.me/${car.contact_whatsapp.replace(/[^0-9]/g, "")}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-xl border border-border py-3 text-sm font-medium hover:border-primary"
+                  href={`tel:${car.contact_phone.replace(/\s/g, "")}`}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-gradient-accent py-3 text-sm font-semibold text-primary-foreground"
                 >
-                  <MessageCircle className="h-4 w-4" /> WhatsApp
+                  <Phone className="h-4 w-4" /> Call seller
                 </a>
-              )}
-              {car.contact_email && (
-                <a
-                  href={`mailto:${car.contact_email}`}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-border py-3 text-sm font-medium hover:border-primary"
-                >
-                  <Mail className="h-4 w-4" /> Email
-                </a>
-              )}
-            </div>
+                {car.contact_whatsapp && (
+                  <a
+                    href={`https://wa.me/${car.contact_whatsapp.replace(/[^0-9]/g, "")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-center gap-2 rounded-xl border border-border py-3 text-sm font-medium hover:border-primary"
+                  >
+                    <MessageCircle className="h-4 w-4" /> WhatsApp
+                  </a>
+                )}
+                {car.contact_email && (
+                  <a
+                    href={`mailto:${car.contact_email}`}
+                    className="flex items-center justify-center gap-2 rounded-xl border border-border py-3 text-sm font-medium hover:border-primary"
+                  >
+                    <Mail className="h-4 w-4" /> Email
+                  </a>
+                )}
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}

@@ -9,7 +9,7 @@ const LINKS = [
   { label: "Inventory", href: "#inventory" },
   { label: "Featured", href: "#featured" },
   { label: "Brands", href: "#brands" },
-  { label: "Services", href: "#services" },
+  
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ];
