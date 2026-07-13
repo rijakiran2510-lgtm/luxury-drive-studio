@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import loaderVideo from "@/assets/loader.mp4.asset.json";
 
 const WORDS = ["Luxury", "Performance", "Precision", "Trust"];
-const MAX_DURATION = 9000; // safety fallback in ms if the video never fires "ended"
+const DURATION = 4200; // how long the loader runs, in ms
 
 export function LoadingScreen({ onDone }: { onDone: () => void }) {
   const [progress, setProgress] = useState(0);
@@ -12,38 +12,43 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const doneCalled = useRef(false);
 
-  const finish = () => {
-    if (doneCalled.current) return;
-    doneCalled.current = true;
-    setProgress(100);
-    setHidden(true);
-    setTimeout(onDone, 700);
-  };
-
   useEffect(() => {
+    const finish = () => {
+      if (doneCalled.current) return;
+      doneCalled.current = true;
+      setProgress(100);
+      setHidden(true);
+      setTimeout(onDone, 700);
+    };
+
     const wordTimer = setInterval(
       () => setWordIndex((i) => (i + 1) % WORDS.length),
       800,
     );
 
-    const video = videoRef.current;
-    const onTime = () => {
-      if (!video || !video.duration) return;
-      setProgress(Math.min(100, Math.round((video.currentTime / video.duration) * 100)));
+    // Self-driving progress so the loader always animates smoothly,
+    // even while the background video is still buffering.
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const pct = Math.min(100, Math.round(((now - start) / DURATION) * 100));
+      setProgress(pct);
+      if (pct >= 100) {
+        finish();
+      } else {
+        raf = requestAnimationFrame(tick);
+      }
     };
-    video?.addEventListener("timeupdate", onTime);
-    video?.addEventListener("ended", finish);
-    video?.play().catch(() => {
-      /* autoplay may be blocked — fallback timer handles it */
-    });
+    raf = requestAnimationFrame(tick);
 
-    const fallback = setTimeout(finish, MAX_DURATION);
+    // Best-effort playback of the decorative background video.
+    videoRef.current?.play().catch(() => {
+      /* autoplay may be blocked — progress timer still drives the loader */
+    });
 
     return () => {
       clearInterval(wordTimer);
-      clearTimeout(fallback);
-      video?.removeEventListener("timeupdate", onTime);
-      video?.removeEventListener("ended", finish);
+      cancelAnimationFrame(raf);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -56,27 +61,28 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
           exit={{ opacity: 0, filter: "blur(10px)" }}
           transition={{ duration: 0.7, ease: "easeInOut" }}
         >
-          {/* Cinematic video */}
+          {/* Cinematic background video */}
           <video
             ref={videoRef}
             src={loaderVideo.url}
             muted
             autoPlay
+            loop
             playsInline
             preload="auto"
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background via-background/40 to-background/70" />
 
-          <div className="relative z-10 flex w-full max-w-xl flex-col items-center gap-6 px-6 text-center">
+          <div className="relative z-10 flex w-full max-w-xl flex-col items-center gap-5 px-6 text-center sm:gap-6">
             <div className="flex items-center gap-3">
               <span className="h-2.5 w-2.5 rounded-full bg-gradient-accent animate-glow-pulse" />
-              <span className="text-sm font-semibold uppercase tracking-[0.5em] text-muted-foreground">
+              <span className="text-xs font-semibold uppercase tracking-[0.4em] text-muted-foreground sm:text-sm sm:tracking-[0.5em]">
                 Car Home
               </span>
             </div>
 
-            <h1 className="font-serif-italic text-4xl leading-none sm:text-6xl">
+            <h1 className="font-serif-italic text-5xl leading-none sm:text-6xl">
               <span className="text-gradient">
                 {String(progress).padStart(3, "0")}
               </span>
@@ -90,7 +96,7 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: -24, opacity: 0 }}
                   transition={{ duration: 0.35 }}
-                  className="text-sm uppercase tracking-[0.4em] text-foreground/80"
+                  className="text-xs uppercase tracking-[0.35em] text-foreground/80 sm:text-sm sm:tracking-[0.4em]"
                 >
                   {WORDS[wordIndex]}
                 </motion.p>
