@@ -41,7 +41,7 @@ export function Footer() {
         <div>
           <h4 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Explore</h4>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {["Inventory", "Brands", "Financing", "Services", "About", "Contact"].map((l) => (
+            {["Inventory", "Brands", "About", "Contact"].map((l) => (
               <li key={l}>
                 <a href={`#${l.toLowerCase()}`} className="text-foreground/80 transition-colors hover:text-primary">
                   {l}
