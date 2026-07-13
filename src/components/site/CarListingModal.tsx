@@ -1,13 +1,16 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Phone, MessageCircle, Mail, MapPin, User, ImageOff } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { X, Phone, MessageCircle, Mail, MapPin, User, ImageOff, Lock } from "lucide-react";
 import type { CarWithImage } from "@/services/carsApi";
 import { formatPrice, STATUS_LABELS } from "@/services/carsApi";
+import { useAuth } from "@/hooks/useAuth";
 
 interface Props {
   car: CarWithImage | null;
   onClose: () => void;
 }
+
 
 export function CarListingModal({ car, onClose }: Props) {
   useEffect(() => {
