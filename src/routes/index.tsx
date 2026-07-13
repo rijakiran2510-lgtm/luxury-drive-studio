@@ -8,7 +8,6 @@ import { BrandsMarquee } from "@/components/site/BrandsMarquee";
 import { Inventory } from "@/components/site/Inventory";
 import { Stats } from "@/components/site/Stats";
 import { WhyChooseUs } from "@/components/site/WhyChooseUs";
-import { Services } from "@/components/site/Services";
 import { Reviews } from "@/components/site/Reviews";
 import { Founder } from "@/components/site/Founder";
 import { ContactSection } from "@/components/site/ContactSection";
