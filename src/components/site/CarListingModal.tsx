@@ -13,6 +13,8 @@ interface Props {
 
 
 export function CarListingModal({ car, onClose }: Props) {
+  const { isAuthenticated } = useAuth();
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
