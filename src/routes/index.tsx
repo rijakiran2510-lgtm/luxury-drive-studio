@@ -66,7 +66,6 @@ function Index() {
           <Inventory />
           <Stats />
           <WhyChooseUs />
-          <Services />
           <Reviews />
           <Founder />
           <ContactSection />
